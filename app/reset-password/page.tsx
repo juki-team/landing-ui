@@ -2,12 +2,12 @@
 
 import { yupResolver } from '@hookform/resolvers/yup';
 import { ButtonLoader, HelpSection, InputPassword, T } from 'components';
-import { JUKI_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useJukiNotification, useRouterStore, useSearchParams } from 'hooks';
 import React, { useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { ContentResponseType, HTTPMethod, SetLoaderStatusOnClickType, Status } from 'types';
+import { ContentResponseType, SetLoaderStatusOnClickType, Status } from 'types';
 import * as yup from 'yup';
 
 type ProfileChangePasswordInput = {
@@ -50,10 +50,10 @@ export default function ResetPassword() {
             <form
               onSubmit={handleSubmit(async (data: ProfileChangePasswordInput) => {
                 setLoaderRef.current?.(Status.LOADING);
-                const response = cleanRequest<ContentResponseType<any>>(await authorizedRequest(JUKI_API_V1.AUTH.RESET_PASSWORD(), {
-                  method: HTTPMethod.POST,
-                  body: JSON.stringify({ password: data.newPassword, resetPasswordToken }),
-                }));
+                const { url, ...options } = jukiApiManager.API_V2.auth.resetPasswordWithToken({
+                  body: { password: data.newPassword, resetPasswordToken },
+                });
+                const response = cleanRequest<ContentResponseType<any>>(await authorizedRequest(url, options));
                 if (notifyResponse(response, setLoaderRef.current)) {
                   pushRoute('/');
                 }

@@ -1,11 +1,11 @@
 'use client';
 
 import { ButtonLoader, Input, InputTextArea, T } from 'components';
-import { JUKI_API_V1 } from 'config/constants';
+import { jukiApiManager } from 'config';
 import { authorizedRequest, cleanRequest } from 'helpers';
 import { useJukiNotification } from 'hooks';
 import { useState } from 'react';
-import { ContentResponseType, HTTPMethod, Status } from 'types';
+import { ContentResponseType, Status } from 'types';
 
 const Page = () => {
   const [ name, setName ] = useState('');
@@ -48,10 +48,8 @@ const Page = () => {
               submit
               onClick={async (setLoaderRef) => {
                 setLoaderRef(Status.LOADING);
-                const response = cleanRequest<ContentResponseType<any>>(await authorizedRequest(JUKI_API_V1.AUTH.ACCOUNT_DELETION_REQUEST(), {
-                  method: HTTPMethod.POST,
-                  body: JSON.stringify({ name, email, reason }),
-                }));
+                const { url, ...options } = jukiApiManager.API_V2.auth.requestAccountDeletion({ body: { name, email, reason } });
+                const response = cleanRequest<ContentResponseType<any>>(await authorizedRequest(url, options));
                 notifyResponse(response, setLoaderRef);
               }}
             >
